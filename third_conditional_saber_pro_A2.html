@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Third Conditional - Plataforma Interactiva A2</title>
+  <style>
+    :root{
+      --green:#1f7a45;
+      --green-2:#2e9b57;
+      --green-3:#e8f6ec;
+      --cream:#fffaf0;
+      --orange:#f3a32b;
+      --orange-2:#ffbe55;
+      --red:#d9534f;
+      --ink:#143022;
+      --blue:#2d5c88;
+      --shadow:0 14px 38px rgba(0,0,0,.14);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      min-height:100%;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg,#46b96e 0%, #41b36a 42%, #b8b600 100%);
+      color:var(--ink);
+      overflow-x:hidden;
+      -webkit-user-select:none;
+      user-select:none;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(circle at 8% 20%, rgba(255,255,255,.12) 0 18%, transparent 19%),
+        radial-gradient(circle at 85% 10%, rgba(255,200,0,.18) 0 14%, transparent 15%),
+        radial-gradient(circle at 75% 70%, rgba(255,255,255,.10) 0 17%, transparent 18%),
+        radial-gradient(circle at 20% 80%, rgba(0,160,170,.16) 0 16%, transparent 17%);
+      pointer-events:none;
+    }
+    .app{
+      width:min(1080px, calc(100% - 26px));
+      margin:18px auto 28px;
+      position:relative;
+      z-index:1;
+    }
+    .glass{
+      background:rgba(255,255,255,.84);
+      backdrop-filter: blur(10px);
+      border:2px solid rgba(255,255,255,.65);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+    }
+    .top-canvas-wrap{
+      margin-bottom:16px;
+      overflow:hidden;
+    }
+    #heroCanvas{
+      display:block;
+      width:100%;
+      height:180px;
+      border-radius:28px;
+    }
+    .screen{display:none; padding:22px;}
+    .screen.active{display:block;}
+    h1,h2,h3{margin:0 0 12px}
+    .title-pill{
+      display:inline-block;
+      background:linear-gradient(180deg,#ffa73b,#f09027);
+      color:white;
+      padding:12px 24px;
+      border-radius:999px;
+      font-weight:900;
+      letter-spacing:.5px;
+      font-size:clamp(1.3rem,2vw,2rem);
+      box-shadow:0 8px 16px rgba(240,144,39,.3);
+      text-transform:uppercase;
+    }
+    .lead{font-size:1.05rem; line-height:1.6; margin:12px 0 16px;}
+    .grid{
+      display:grid;
+      grid-template-columns:1.2fr .9fr;
+      gap:16px;
+    }
+    .card{
+      background:#fffef8;
+      border:2px solid #e9efd8;
+      border-radius:22px;
+      padding:18px;
+      box-shadow:0 8px 18px rgba(0,0,0,.06);
+    }
+    .mini-title{
+      font-weight:800;
+      color:var(--green);
+      margin-bottom:10px;
+      font-size:1.05rem;
+    }
+    ul.tight{padding-left:22px; margin:8px 0}
+    ul.tight li{margin:7px 0; line-height:1.45}
+    .example-good,.example-bad{
+      padding:12px 14px;
+      border-radius:18px;
+      font-weight:700;
+      margin:10px 0;
+    }
+    .example-bad{background:#fff3e7; border:2px solid #efaa3d}
+    .example-good{background:#eef9ef; border:2px solid #1f7a45}
+    .controls{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+    button{
+      border:none;
+      border-radius:16px;
+      padding:13px 18px;
+      font-size:1rem;
+      font-weight:800;
+      cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    button:hover{transform:translateY(-1px)}
+    button:active{transform:translateY(1px)}
+    .primary{background:linear-gradient(180deg,#2ea45d,#207f47); color:#fff; box-shadow:0 8px 20px rgba(32,127,71,.25)}
+    .secondary{background:#fff; color:var(--green); border:2px solid var(--green)}
+    .warn{background:linear-gradient(180deg,#ef6e58,#d95045); color:#fff}
+    .muted{opacity:.75; font-size:.92rem}
+    .security-box{background:#fff8f6; border:2px dashed #e59b8f}
+    .status-bar{
+      display:grid;
+      grid-template-columns:1fr auto auto auto;
+      gap:12px;
+      align-items:center;
+      margin-bottom:14px;
+      padding:14px 16px;
+      background:#f6fff8;
+      border:2px solid #d8eedc;
+      border-radius:20px;
+    }
+    .progress-outer{
+      width:100%;
+      height:14px;
+      background:#d9ecd9;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:8px;
+    }
+    .progress-inner{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--orange), var(--green-2));
+      transition:width .28s ease;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:96px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:#fff;
+      border:2px solid #dce7d0;
+      font-weight:800;
+    }
+    .question-box{
+      background:#fffef9;
+      border:2px solid #e7ead8;
+      border-radius:24px;
+      padding:20px;
+      box-shadow:0 10px 20px rgba(0,0,0,.06);
+    }
+    .question-tag{
+      display:inline-block;
+      background:#fef0d8;
+      border:2px solid #eeae4c;
+      color:#8e5d12;
+      padding:7px 12px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:.88rem;
+      margin-bottom:10px;
+    }
+    .question-stem{
+      font-size:1.2rem;
+      line-height:1.55;
+      margin:8px 0 14px;
+      font-weight:700;
+    }
+    .context-box{
+      background:#eef6ff;
+      border-left:6px solid #5888be;
+      border-radius:18px;
+      padding:14px 16px;
+      margin-bottom:14px;
+      line-height:1.55;
+    }
+    .options{display:grid; gap:12px; margin-top:14px}
+    .option{
+      border:2px solid #d9e6d7;
+      background:white;
+      border-radius:18px;
+      padding:14px 16px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      cursor:pointer;
+      transition:.16s ease;
+    }
+    .option:hover{border-color:#67a97d; transform:translateY(-1px)}
+    .option.selected{border-color:var(--green); background:#f2fbf4; box-shadow:0 8px 18px rgba(31,122,69,.08)}
+    .option-letter{
+      min-width:36px;
+      height:36px;
+      border-radius:50%;
+      background:#eff5eb;
+      border:2px solid #cdd9ca;
+      font-weight:900;
+      display:grid;
+      place-items:center;
+    }
+    .option.selected .option-letter{background:var(--green); color:#fff; border-color:var(--green)}
+    .option-text{font-size:1rem; line-height:1.45}
+    .nav-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+    .tiny-note{font-size:.88rem; opacity:.82}
+    .summary-grid{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(120px,1fr));
+      gap:14px;
+      margin:16px 0;
+    }
+    .metric{
+      background:#fff;
+      border:2px solid #e4ecd9;
+      border-radius:20px;
+      padding:16px;
+      text-align:center;
+    }
+    .metric .num{font-size:2rem; font-weight:900; color:var(--green)}
+    .metric .label{font-size:.92rem; font-weight:700; opacity:.8}
+    #scoreCanvas{
+      width:100%;
+      max-width:300px;
+      height:300px;
+      display:block;
+      margin:10px auto 18px;
+    }
+    .final-message{
+      text-align:center;
+      font-size:1.08rem;
+      line-height:1.6;
+      max-width:780px;
+      margin:0 auto 12px;
+    }
+    .danger-log{
+      margin-top:14px;
+      background:#fff7f5;
+      border:2px solid #efc0b8;
+      border-radius:18px;
+      padding:12px 14px;
+      font-size:.94rem;
+    }
+    .footer-note{
+      margin-top:14px;
+      font-size:.86rem;
+      opacity:.8;
+      line-height:1.45;
+      text-align:center;
+    }
+    .pill-inline{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#edf7ef;
+      border:1.5px solid #cfe7d4;
+      font-weight:700;
+      margin:4px 6px 0 0;
+    }
+    .hidden{display:none!important}
+    .center{text-align:center}
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+      .status-bar{grid-template-columns:1fr 1fr;}
+      .summary-grid{grid-template-columns:1fr 1fr}
+      #heroCanvas{height:150px}
+    }
+    @media (max-width: 560px){
+      .app{width:min(100% - 14px, 100%)}
+      .screen{padding:14px}
+      .status-bar{grid-template-columns:1fr}
+      .question-stem{font-size:1.06rem}
+      .summary-grid{grid-template-columns:1fr}
+      #heroCanvas{height:132px}
+      button{width:100%}
+      .controls{flex-direction:column}
+      .nav-row{flex-direction:column; align-items:stretch}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="glass top-canvas-wrap">
+      <canvas id="heroCanvas" width="1200" height="180"></canvas>
+    </div>
+
+    <section id="startScreen" class="screen active glass">
+      <div class="title-pill">Third Conditional · A2</div>
+      <p class="lead">
+        Esta plataforma evalúa comprensión, uso y estructura del <strong>third conditional</strong> con enfoque de análisis.
+        Hay un banco de <strong>60 preguntas</strong>, pero el sistema selecciona <strong>solo 30</strong> de manera aleatoria para cada intento.
+      </p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="mini-title">¿Qué van a analizar tus estudiantes?</div>
+          <ul class="tight">
+            <li>Uso del third conditional para hablar de situaciones imaginarias en el pasado.</li>
+            <li>Estructura: <strong>If + had + past participle, would have + past participle</strong>.</li>
+            <li>Diferencia entre idea real pasada y consecuencia imaginaria.</li>
+            <li>Selección de la mejor opción en contextos breves tipo lectura y análisis.</li>
+            <li>Errores frecuentes: usar <em>would had</em>, mezclar presente, o romper el orden lógico.</li>
+          </ul>
+
+          <div class="example-bad">✘ If I would have studied, I had passed the exam.</div>
+          <div class="example-good">✔ If I had studied, I would have passed the exam.</div>
+        </div>
+
+        <div class="card security-box">
+          <div class="mini-title">Barrera de seguridad incluida</div>
+          <ul class="tight">
+            <li>Preguntas y opciones aleatorias.</li>
+            <li>Bloqueo de clic derecho, copiar, pegar, cortar y selección.</li>
+            <li>Bloqueo de atajos comunes como Ctrl+C, Ctrl+V, Ctrl+U, Ctrl+P y F12.</li>
+            <li>Detección de salida de pestaña/ventana.</li>
+            <li>Intento de mantener pantalla completa.</li>
+            <li>Sin retroalimentación de respuestas durante la prueba.</li>
+          </ul>
+          <p class="muted"><strong>Nota:</strong> ninguna plataforma web puede impedir el fraude al 100% desde el navegador, pero aquí dejé una versión bastante reforzada y lista para clase.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="mini-title">Configuración didáctica</div>
+        <span class="pill-inline">Banco total: 60</span>
+        <span class="pill-inline">Preguntas por intento: 30</span>
+        <span class="pill-inline">Nivel: A2</span>
+        <span class="pill-inline">Formato: opción múltiple</span>
+        <span class="pill-inline">Estilo: análisis contextual</span>
+        <span class="pill-inline">Escala final: 1.0 a 5.0</span>
+        <p class="lead" style="margin-bottom:0">
+          Recomiendo que el estudiante trabaje de forma individual. Al iniciar, el sistema intentará activar pantalla completa.
+        </p>
+      </div>
+
+      <div class="controls">
+        <button id="startBtn" class="primary">Iniciar evaluación</button>
+        <button id="demoBtn" class="secondary">Ver instrucciones rápidas</button>
+      </div>
+    </section>
+
+    <section id="examScreen" class="screen glass">
+      <div class="status-bar">
+        <div>
+          <div><strong>Progreso</strong></div>
+          <div class="progress-outer"><div id="progressBar" class="progress-inner"></div></div>
+        </div>
+        <div class="badge" id="questionCount">Pregunta 1/30</div>
+        <div class="badge" id="timerBadge">40:00</div>
+        <div class="badge" id="warningBadge">Alertas: 0/3</div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-tag" id="questionTag">Reading & Structure</div>
+        <div id="contextBox" class="context-box hidden"></div>
+        <div class="question-stem" id="questionStem"></div>
+        <div id="optionsBox" class="options"></div>
+        <div class="nav-row">
+          <div class="tiny-note">Selecciona una sola respuesta. El examen no muestra la respuesta correcta hasta el final.</div>
+          <div class="controls" style="margin-top:0">
+            <button id="prevBtn" class="secondary">Anterior</button>
+            <button id="nextBtn" class="primary">Siguiente</button>
+            <button id="finishBtn" class="warn">Entregar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="securityLog" class="danger-log hidden"></div>
+    </section>
+
+    <section id="resultScreen" class="screen glass center">
+      <div class="title-pill">Resultados</div>
+      <canvas id="scoreCanvas" width="320" height="320"></canvas>
+      <div class="summary-grid">
+        <div class="metric"><div class="num" id="correctMetric">0</div><div class="label">Correctas</div></div>
+        <div class="metric"><div class="num" id="wrongMetric">0</div><div class="label">Incorrectas</div></div>
+        <div class="metric"><div class="num" id="percentMetric">0%</div><div class="label">Porcentaje</div></div>
+        <div class="metric"><div class="num" id="gradeMetric">1.0</div><div class="label">Nota</div></div>
+      </div>
+      <p id="finalMessage" class="final-message"></p>
+      <div id="finalWarnings" class="danger-log hidden"></div>
+      <div class="controls" style="justify-content:center">
+        <button id="restartBtn" class="primary">Nuevo intento</button>
+      </div>
+      <div class="footer-note">
+        La escala de nota usada aquí es lineal: <strong>1.0 + (correctas / 30 × 4.0)</strong>.
+        Puedes cambiar esa fórmula fácilmente dentro del archivo si tu institución usa otro criterio.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CONFIG = {
+      TOTAL_BANK: 60,
+      QUESTIONS_PER_ATTEMPT: 30,
+      EXAM_MINUTES: 40,
+      MAX_WARNINGS: 3,
+      SHOW_REVIEW_AFTER_SUBMIT: false,
+      STORAGE_KEY: 'thirdConditionalExamState_v1'
+    };
+
+    const questionBank = [
+      {
+        id: 1,
+        type: 'Structure',
+        stem: 'Choose the best sentence.',
+        options: [
+          'If I had studied more, I would have passed the test.',
+          'If I studied more, I would have passed the test.',
+          'If I had studied more, I will have passed the test.',
+          'If I would have studied more, I passed the test.'
+        ],
+        answer: 0,
+        explanation: 'Third conditional uses: If + had + past participle, would have + past participle.'
+      },
+      {
+        id: 2,
+        type: 'Use in context',
+        context: 'Sara missed the bus yesterday. She arrived late to class.',
+        stem: 'Which sentence matches the situation?',
+        options: [
+          'If Sara catches the bus, she will arrive on time.',
+          'If Sara had caught the bus, she would have arrived on time.',
+          'If Sara caught the bus, she would arrive on time.',
+          'If Sara had caught the bus, she will arrive on time.'
+        ],
+        answer: 1,
+        explanation: 'It talks about an unreal past situation and its past result.'
+      },
+      {
+        id: 3,
+        type: 'Error analysis',
+        stem: 'Which option has the correct third conditional form?',
+        options: [
+          'If he had left earlier, he would have arrived on time.',
+          'If he would have left earlier, he had arrived on time.',
+          'If he left earlier, he would have arrived on time.',
+          'If he had left earlier, he would arrived on time.'
+        ],
+        answer: 0,
+        explanation: 'Only option A has correct grammar in both clauses.'
+      },
+      {
+        id: 4,
+        type: 'Meaning',
+        stem: 'What does this sentence mean? “If we had booked the tickets, we would have seen the concert.”',
+        options: [
+          'We booked the tickets and saw the concert.',
+          'We did not book the tickets, so we did not see the concert.',
+          'We are booking the tickets now.',
+          'We usually book tickets for concerts.'
+        ],
+        answer: 1,
+        explanation: 'Third conditional implies the action did not happen in the past.'
+      },
+      {
+        id: 5,
+        type: 'Completion',
+        stem: 'Complete the sentence: If they ______ earlier, they would have found a table.',
+        options: ['arrived', 'had arrived', 'would arrive', 'have arrived'],
+        answer: 1,
+        explanation: 'The if-clause needs had + past participle.'
+      },
+      {
+        id: 6,
+        type: 'Completion',
+        stem: 'Complete the sentence: If I had known about the meeting, I ______ there.',
+        options: ['would be', 'will be', 'would have been', 'had been'],
+        answer: 2,
+        explanation: 'The result clause needs would have + past participle.'
+      },
+      {
+        id: 7,
+        type: 'Use in context',
+        context: 'Tom did not charge his phone. It turned off during the trip.',
+        stem: 'Choose the best conclusion.',
+        options: [
+          'If Tom charges his phone, it will not turn off.',
+          'If Tom had charged his phone, it would not have turned off during the trip.',
+          'If Tom had charged his phone, it does not turn off.',
+          'If Tom charged his phone, it would not have turned off.'
+        ],
+        answer: 1,
+        explanation: 'This is a past imaginary result.'
+      },
+      {
+        id: 8,
+        type: 'Recognition',
+        stem: 'Which sentence is NOT third conditional?',
+        options: [
+          'If she had taken a taxi, she would have arrived earlier.',
+          'If I had seen you, I would have said hello.',
+          'If he studies tonight, he will feel ready tomorrow.',
+          'If we had brought an umbrella, we would have stayed dry.'
+        ],
+        answer: 2,
+        explanation: 'Option C is first conditional, not third.'
+      },
+      {
+        id: 9,
+        type: 'Meaning',
+        stem: 'Choose the sentence with the same meaning: “He didn’t save money, so he couldn’t buy the laptop.”',
+        options: [
+          'If he saved money, he would buy the laptop.',
+          'If he had saved money, he would have bought the laptop.',
+          'If he has saved money, he would have bought the laptop.',
+          'If he had saved money, he will buy the laptop.'
+        ],
+        answer: 1,
+        explanation: 'Past fact + unreal past result = third conditional.'
+      },
+      {
+        id: 10,
+        type: 'Structure',
+        stem: 'Choose the correct order.',
+        options: [
+          'If + had + past participle / would have + past participle',
+          'If + would have + past participle / had + past participle',
+          'If + past simple / would have + past participle',
+          'If + had + past participle / would + base verb'
+        ],
+        answer: 0,
+        explanation: 'That is the standard form.'
+      },
+      {
+        id: 11,
+        type: 'Use in context',
+        context: 'Laura forgot her umbrella. She got wet on the way home.',
+        stem: 'Which sentence fits best?',
+        options: [
+          'If Laura had taken her umbrella, she would not have gotten wet.',
+          'If Laura took her umbrella, she would not have gotten wet.',
+          'If Laura had taken her umbrella, she will not get wet.',
+          'If Laura takes her umbrella, she would not have gotten wet.'
+        ],
+        answer: 0,
+        explanation: 'The condition and result are both imaginary in the past.'
+      },
+      {
+        id: 12,
+        type: 'Error analysis',
+        stem: 'Which sentence is grammatically wrong?',
+        options: [
+          'If I had woken up earlier, I would have caught the train.',
+          'If she had called me, I would have helped her.',
+          'If we had left sooner, we would have avoided traffic.',
+          'If he had studied, he would has passed the exam.'
+        ],
+        answer: 3,
+        explanation: 'It should be “would have passed,” not “would has passed.”'
+      },
+      {
+        id: 13,
+        type: 'Completion',
+        stem: 'If they had listened to the map, they ______ lost.',
+        options: ['would not get', 'would not have gotten', 'did not get', 'had not gotten'],
+        answer: 1,
+        explanation: 'Result clause needs would have + past participle.'
+      },
+      {
+        id: 14,
+        type: 'Meaning',
+        context: '“If you had told me the truth, I would have trusted you.”',
+        stem: 'What is true?',
+        options: [
+          'You told me the truth and I trusted you.',
+          'You did not tell me the truth, so I did not trust you.',
+          'You are telling me the truth now.',
+          'I always trust you.'
+        ],
+        answer: 1,
+        explanation: 'The sentence refers to an unreal past.'
+      },
+      {
+        id: 15,
+        type: 'Use in context',
+        context: 'The team did not practice enough. They lost the final game.',
+        stem: 'Choose the best option.',
+        options: [
+          'If the team practiced enough, they would win the final game.',
+          'If the team had practiced enough, they would have won the final game.',
+          'If the team had practiced enough, they won the final game.',
+          'If the team practice enough, they would have won the final game.'
+        ],
+        answer: 1,
+        explanation: 'The sentence imagines a different past result.'
+      },
+      {
+        id: 16,
+        type: 'Recognition',
+        stem: 'Which option completes the meaning correctly? “I was tired because I went to bed late.”',
+        options: [
+          'If I had gone to bed earlier, I would not have been so tired.',
+          'If I go to bed earlier, I would not have been so tired.',
+          'If I had gone to bed earlier, I will not be so tired.',
+          'If I went to bed earlier, I would not have been so tired.'
+        ],
+        answer: 0,
+        explanation: 'Only A is correct in form and meaning.'
+      },
+      {
+        id: 17,
+        type: 'Reading',
+        context: 'Daniel didn’t read the email carefully. He went to the wrong room for the interview.',
+        stem: 'What would be the best third conditional sentence?',
+        options: [
+          'If Daniel had read the email carefully, he would have gone to the right room.',
+          'If Daniel read the email carefully, he would have gone to the right room.',
+          'If Daniel had read the email carefully, he went to the right room.',
+          'If Daniel had read the email carefully, he would go to the right room.'
+        ],
+        answer: 0,
+        explanation: 'Past cause and unreal past result.'
+      },
+      {
+        id: 18,
+        type: 'Completion',
+        stem: 'If I had had more time, I ______ my grandparents.',
+        options: ['visit', 'would visit', 'would have visited', 'had visited'],
+        answer: 2,
+        explanation: 'The result clause is would have visited.'
+      },
+      {
+        id: 19,
+        type: 'Error analysis',
+        stem: 'Choose the sentence with the correct participles.',
+        options: [
+          'If she had went earlier, she would have saw the doctor.',
+          'If she had gone earlier, she would have seen the doctor.',
+          'If she gone earlier, she would have seen the doctor.',
+          'If she had gone earlier, she would seen the doctor.'
+        ],
+        answer: 1,
+        explanation: 'Gone and seen are the correct past participles.'
+      },
+      {
+        id: 20,
+        type: 'Meaning',
+        stem: 'Choose the best interpretation: “If they had trained harder, they would have broken the record.”',
+        options: [
+          'They trained harder and broke the record.',
+          'They did not train harder, so they did not break the record.',
+          'They are training harder now.',
+          'They will break the record soon.'
+        ],
+        answer: 1,
+        explanation: 'The record was not broken in reality.'
+      },
+      {
+        id: 21,
+        type: 'Use in context',
+        context: 'Mia did not check the weather. She wore sandals on a rainy day.',
+        stem: 'Which sentence is best?',
+        options: [
+          'If Mia had checked the weather, she would not have worn sandals.',
+          'If Mia checked the weather, she would not have worn sandals.',
+          'If Mia had checked the weather, she would not wear sandals.',
+          'If Mia had checked the weather, she will not have worn sandals.'
+        ],
+        answer: 0,
+        explanation: 'This is the correct third conditional.'
+      },
+      {
+        id: 22,
+        type: 'Completion',
+        stem: 'If we had remembered the address, we ______ late.',
+        options: ['would not have been', 'would not be', 'are not', 'had not been'],
+        answer: 0,
+        explanation: 'Unreal past result requires would have been.'
+      },
+      {
+        id: 23,
+        type: 'Recognition',
+        stem: 'Which sentence talks about a past imaginary consequence?',
+        options: [
+          'If you heat ice, it melts.',
+          'If I have enough money, I will travel.',
+          'If he had asked for help, he would have finished earlier.',
+          'If she studied more, she would pass.'
+        ],
+        answer: 2,
+        explanation: 'Only option C is a past unreal situation.'
+      },
+      {
+        id: 24,
+        type: 'Reading',
+        context: 'A restaurant was closed because the owner forgot to pay the electricity bill.',
+        stem: 'Choose the best sentence.',
+        options: [
+          'If the owner had paid the bill, the restaurant would have stayed open.',
+          'If the owner paid the bill, the restaurant would have stayed open.',
+          'If the owner had paid the bill, the restaurant stayed open.',
+          'If the owner has paid the bill, the restaurant would have stayed open.'
+        ],
+        answer: 0,
+        explanation: 'It imagines a different past result.'
+      },
+      {
+        id: 25,
+        type: 'Completion',
+        stem: 'If she had not forgotten her password, she ______ into the system.',
+        options: ['logged', 'would have logged', 'would log', 'had logged'],
+        answer: 1,
+        explanation: 'Would have logged is the correct result form.'
+      },
+      {
+        id: 26,
+        type: 'Meaning',
+        stem: 'What does this sentence suggest? “If I had seen the sign, I would have stopped.”',
+        options: [
+          'I saw the sign and stopped.',
+          'I did not see the sign, so I did not stop.',
+          'I usually stop when I see signs.',
+          'I am stopping now.'
+        ],
+        answer: 1,
+        explanation: 'The sentence tells us the speaker did not see the sign.'
+      },
+      {
+        id: 27,
+        type: 'Structure',
+        stem: 'Choose the best option.',
+        options: [
+          'If you had invited me, I would have come.',
+          'If you would have invited me, I had come.',
+          'If you invited me, I would have come yesterday.',
+          'If you had invited me, I will have come.'
+        ],
+        answer: 0,
+        explanation: 'Only A has correct form.'
+      },
+      {
+        id: 28,
+        type: 'Use in context',
+        context: 'The tourists didn’t bring a map. They got lost in the old city.',
+        stem: 'Which answer is correct?',
+        options: [
+          'If the tourists had brought a map, they would not have gotten lost.',
+          'If the tourists brought a map, they would not have gotten lost.',
+          'If the tourists had brought a map, they do not get lost.',
+          'If the tourists had brought a map, they would not get lost.'
+        ],
+        answer: 0,
+        explanation: 'Correct grammar and meaning.'
+      },
+      {
+        id: 29,
+        type: 'Completion',
+        stem: 'If he had eaten breakfast, he ______ hungry during the exam.',
+        options: ['would not have felt', 'would not feel', 'did not feel', 'had not felt'],
+        answer: 0,
+        explanation: 'Would not have felt is the correct form.'
+      },
+      {
+        id: 30,
+        type: 'Error analysis',
+        stem: 'Which sentence is incorrect?',
+        options: [
+          'If we had bought the tickets online, we would have saved time.',
+          'If she had prepared better, she would have felt calmer.',
+          'If I had knew the answer, I would have told you.',
+          'If they had spoken slowly, I would have understood more.'
+        ],
+        answer: 2,
+        explanation: 'It should be “had known,” not “had knew.”'
+      },
+      {
+        id: 31,
+        type: 'Reading',
+        context: 'Julián forgot his student card, so he couldn’t enter the library.',
+        stem: 'Choose the best paraphrase.',
+        options: [
+          'If Julián had brought his student card, he would have entered the library.',
+          'If Julián brought his student card, he would have entered the library.',
+          'If Julián had brought his student card, he enters the library.',
+          'If Julián had bring his student card, he would have entered the library.'
+        ],
+        answer: 0,
+        explanation: 'Correct paraphrase using third conditional.'
+      },
+      {
+        id: 32,
+        type: 'Recognition',
+        stem: 'Which sentence is closest in meaning to “They missed the train because they left home late”?',
+        options: [
+          'If they had left home earlier, they would have caught the train.',
+          'If they leave home earlier, they will catch the train.',
+          'If they left home earlier, they would catch the train yesterday.',
+          'If they had left home earlier, they catch the train.'
+        ],
+        answer: 0,
+        explanation: 'The sentence refers to an unreal past result.'
+      },
+      {
+        id: 33,
+        type: 'Completion',
+        stem: 'If I had brought my glasses, I ______ the small text.',
+        options: ['read', 'would have read', 'would read', 'had read'],
+        answer: 1,
+        explanation: 'Would have read is needed.'
+      },
+      {
+        id: 34,
+        type: 'Meaning',
+        context: '“If we had invited Ana, she would have joined the celebration.”',
+        stem: 'What can we understand?',
+        options: [
+          'Ana was invited and she joined.',
+          'Ana was not invited, so she did not join.',
+          'Ana is joining now.',
+          'Ana never likes celebrations.'
+        ],
+        answer: 1,
+        explanation: 'The invitation did not happen.'
+      },
+      {
+        id: 35,
+        type: 'Structure',
+        stem: 'Choose the sentence with correct punctuation and form.',
+        options: [
+          'If he had apologized, I would have forgiven him.',
+          'If he had apologized I would forgiven him.',
+          'If he apologized, I would have forgiven him.',
+          'If he had apologized, I would forgave him.'
+        ],
+        answer: 0,
+        explanation: 'A is the only fully correct option.'
+      },
+      {
+        id: 36,
+        type: 'Use in context',
+        context: 'The nurse did not see the message, so the patient waited longer.',
+        stem: 'Choose the best sentence.',
+        options: [
+          'If the nurse had seen the message, the patient would not have waited so long.',
+          'If the nurse saw the message, the patient would not have waited so long.',
+          'If the nurse had seen the message, the patient does not wait so long.',
+          'If the nurse had seen the message, the patient would not wait so long.'
+        ],
+        answer: 0,
+        explanation: 'Correct third conditional in a real context.'
+      },
+      {
+        id: 37,
+        type: 'Completion',
+        stem: 'If they had read the instructions, they ______ the machine correctly.',
+        options: ['would use', 'used', 'would have used', 'had used'],
+        answer: 2,
+        explanation: 'Would have used is the correct result clause.'
+      },
+      {
+        id: 38,
+        type: 'Error analysis',
+        stem: 'Choose the option with an error.',
+        options: [
+          'If the players had warmed up, they would have played better.',
+          'If I had remembered your birthday, I would have called you.',
+          'If she had took the medicine, she would have felt better.',
+          'If we had made a reservation, we would have had a table.'
+        ],
+        answer: 2,
+        explanation: 'It should be “had taken,” not “had took.”'
+      },
+      {
+        id: 39,
+        type: 'Recognition',
+        stem: 'Which option is the result clause of a third conditional sentence?',
+        options: [
+          'if she had practiced more',
+          'would have won the match',
+          'had practiced every day',
+          'if she practices more'
+        ],
+        answer: 1,
+        explanation: 'Result clause = would have + past participle.'
+      },
+      {
+        id: 40,
+        type: 'Reading',
+        context: 'Pedro stayed up all night gaming. He was too sleepy to drive safely the next morning.',
+        stem: 'Choose the best sentence.',
+        options: [
+          'If Pedro had slept earlier, he would have driven more safely.',
+          'If Pedro slept earlier, he would have driven more safely.',
+          'If Pedro had slept earlier, he drives more safely.',
+          'If Pedro had slept earlier, he would drive more safely yesterday.'
+        ],
+        answer: 0,
+        explanation: 'This uses past cause + imagined past result.'
+      },
+      {
+        id: 41,
+        type: 'Meaning',
+        stem: 'What is the main function of the third conditional?',
+        options: [
+          'To describe a routine in the present.',
+          'To talk about a real future possibility.',
+          'To imagine a different past and its consequence.',
+          'To give direct commands.'
+        ],
+        answer: 2,
+        explanation: 'That is the core use of the structure.'
+      },
+      {
+        id: 42,
+        type: 'Completion',
+        stem: 'If I had not lost my wallet, I ______ the tickets.',
+        options: ['would have bought', 'buy', 'would buy', 'had bought'],
+        answer: 0,
+        explanation: 'Would have bought is the correct result.'
+      },
+      {
+        id: 43,
+        type: 'Use in context',
+        context: 'A student did not revise her essay. The teacher found many mistakes.',
+        stem: 'Choose the best option.',
+        options: [
+          'If the student had revised her essay, the teacher would have found fewer mistakes.',
+          'If the student revised her essay, the teacher would have found fewer mistakes.',
+          'If the student had revised her essay, the teacher found fewer mistakes.',
+          'If the student had revised her essay, the teacher will have found fewer mistakes.'
+        ],
+        answer: 0,
+        explanation: 'Only option A is correct.'
+      },
+      {
+        id: 44,
+        type: 'Recognition',
+        stem: 'Which sentence contains both “had + participle” and “would have + participle”?',
+        options: [
+          'If I have money, I will go.',
+          'If I had seen him, I would have spoken to him.',
+          'If I saw him, I would speak to him.',
+          'If I see him, I speak to him.'
+        ],
+        answer: 1,
+        explanation: 'That is the third conditional pattern.'
+      },
+      {
+        id: 45,
+        type: 'Error analysis',
+        stem: 'Choose the incorrect sentence.',
+        options: [
+          'If we had arrived sooner, we would have gotten seats.',
+          'If she had listened carefully, she would have understood the task.',
+          'If I had found your keys, I would have give them to you.',
+          'If they had checked the brakes, the accident would have been avoided.'
+        ],
+        answer: 2,
+        explanation: 'It should be “would have given.”'
+      },
+      {
+        id: 46,
+        type: 'Reading',
+        context: 'The movie was sold out because Andrés bought the tickets too late.',
+        stem: 'Which sentence is the best paraphrase?',
+        options: [
+          'If Andrés had bought the tickets earlier, he would have seen the movie.',
+          'If Andrés bought the tickets earlier, he would have seen the movie.',
+          'If Andrés had bought the tickets earlier, he sees the movie.',
+          'If Andrés had buy the tickets earlier, he would have seen the movie.'
+        ],
+        answer: 0,
+        explanation: 'Correct paraphrase with unreal past result.'
+      },
+      {
+        id: 47,
+        type: 'Meaning',
+        stem: 'Choose the sentence that matches this idea: “I forgot to water the plant, so it died.”',
+        options: [
+          'If I had watered the plant, it would not have died.',
+          'If I watered the plant, it would not have died.',
+          'If I had watered the plant, it does not die.',
+          'If I water the plant, it would not die yesterday.'
+        ],
+        answer: 0,
+        explanation: 'This expresses an unreal past consequence.'
+      },
+      {
+        id: 48,
+        type: 'Completion',
+        stem: 'If he had worn a helmet, he ______ injured.',
+        options: ['would not have been', 'would not be', 'had not been', 'is not'],
+        answer: 0,
+        explanation: 'Would not have been is correct.'
+      },
+      {
+        id: 49,
+        type: 'Recognition',
+        stem: 'Which option is the IF-clause of a third conditional sentence?',
+        options: [
+          'would have passed the course',
+          'if they had completed the project',
+          'will have completed the project',
+          'if they complete the project'
+        ],
+        answer: 1,
+        explanation: 'If-clause = if + had + past participle.'
+      },
+      {
+        id: 50,
+        type: 'Use in context',
+        context: 'The driver was texting. He did not notice the red light.',
+        stem: 'Choose the best answer.',
+        options: [
+          'If the driver had not been texting, he would have noticed the red light.',
+          'If the driver was not texting, he would have noticed the red light.',
+          'If the driver had not been texting, he notices the red light.',
+          'If the driver had not been texting, he would notice the red light yesterday.'
+        ],
+        answer: 0,
+        explanation: 'The sentence imagines a different past action.'
+      },
+      {
+        id: 51,
+        type: 'Structure',
+        stem: 'Choose the correct contraction-free form.',
+        options: [
+          'If she had prepared dinner, we would have eaten at home.',
+          'If she had prepared dinner, we would ate at home.',
+          'If she prepared dinner, we would have eaten at home.',
+          'If she had prepared dinner, we will have eaten at home.'
+        ],
+        answer: 0,
+        explanation: 'Only A has the correct verb forms.'
+      },
+      {
+        id: 52,
+        type: 'Meaning',
+        context: '“If the alarm had worked, the workers would have left the building sooner.”',
+        stem: 'What is true?',
+        options: [
+          'The alarm worked and the workers left sooner.',
+          'The alarm did not work, so the workers did not leave sooner.',
+          'The workers are leaving now.',
+          'The building was empty all day.'
+        ],
+        answer: 1,
+        explanation: 'The alarm failed in reality.'
+      },
+      {
+        id: 53,
+        type: 'Completion',
+        stem: 'If the chef had added less salt, the soup ______ better.',
+        options: ['tasted', 'would taste', 'would have tasted', 'had tasted'],
+        answer: 2,
+        explanation: 'Would have tasted is needed for the result.'
+      },
+      {
+        id: 54,
+        type: 'Reading',
+        context: 'Carmen did not set two alarms. She overslept and missed her flight.',
+        stem: 'Choose the best third conditional sentence.',
+        options: [
+          'If Carmen had set two alarms, she would not have missed her flight.',
+          'If Carmen set two alarms, she would not have missed her flight.',
+          'If Carmen had set two alarms, she does not miss her flight.',
+          'If Carmen had set two alarms, she would not miss her flight yesterday.'
+        ],
+        answer: 0,
+        explanation: 'Correct form and meaning.'
+      },
+      {
+        id: 55,
+        type: 'Error analysis',
+        stem: 'Which option has a grammar mistake?',
+        options: [
+          'If I had read the contract, I would have asked more questions.',
+          'If they had worn coats, they would have stayed warm.',
+          'If she had practiced, she would have sang better.',
+          'If we had left early, we would have arrived before noon.'
+        ],
+        answer: 2,
+        explanation: 'It should be “would have sung better.”'
+      },
+      {
+        id: 56,
+        type: 'Recognition',
+        stem: 'Which sentence is best for expressing regret about the past?',
+        options: [
+          'If I had listened to you, I would have avoided the problem.',
+          'If I listen to you, I avoid the problem.',
+          'If I listened to you, I will avoid the problem.',
+          'If I had listened to you, I avoid the problem.'
+        ],
+        answer: 0,
+        explanation: 'Third conditional often expresses regret.'
+      },
+      {
+        id: 57,
+        type: 'Use in context',
+        context: 'The app crashed because the user did not save the file first.',
+        stem: 'Choose the best option.',
+        options: [
+          'If the user had saved the file first, the work would not have been lost.',
+          'If the user saved the file first, the work would not have been lost.',
+          'If the user had saved the file first, the work is not lost.',
+          'If the user had saved the file first, the work would not be lost yesterday.'
+        ],
+        answer: 0,
+        explanation: 'Correct form for an unreal past result.'
+      },
+      {
+        id: 58,
+        type: 'Completion',
+        stem: 'If we had chosen the earlier road, we ______ traffic.',
+        options: ['would have avoided', 'avoid', 'would avoid', 'had avoided'],
+        answer: 0,
+        explanation: 'Would have avoided is the correct result form.'
+      },
+      {
+        id: 59,
+        type: 'Meaning',
+        stem: 'Choose the best paraphrase of “If she had accepted the invitation, she would have met the director.”',
+        options: [
+          'She accepted the invitation and met the director.',
+          'She did not accept the invitation, so she did not meet the director.',
+          'She is meeting the director later.',
+          'She never gets invitations.'
+        ],
+        answer: 1,
+        explanation: 'Third conditional tells us the event did not happen.'
+      },
+      {
+        id: 60,
+        type: 'Structure',
+        stem: 'Choose the best final option.',
+        options: [
+          'If I had checked the battery, the car would have started.',
+          'If I checked the battery, the car would have started.',
+          'If I had checked the battery, the car starts.',
+          'If I had checked the battery, the car would started.'
+        ],
+        answer: 0,
+        explanation: 'Only A has correct third conditional form.'
+      }
+    ];
+
+    const state = {
+      selectedQuestions: [],
+      answers: [],
+      currentIndex: 0,
+      warnings: 0,
+      securityEvents: [],
+      timer: CONFIG.EXAM_MINUTES * 60,
+      started: false,
+      submitted: false,
+      interval: null
+    };
+
+    const els = {
+      startScreen: document.getElementById('startScreen'),
+      examScreen: document.getElementById('examScreen'),
+      resultScreen: document.getElementById('resultScreen'),
+      startBtn: document.getElementById('startBtn'),
+      demoBtn: document.getElementById('demoBtn'),
+      progressBar: document.getElementById('progressBar'),
+      questionCount: document.getElementById('questionCount'),
+      timerBadge: document.getElementById('timerBadge'),
+      warningBadge: document.getElementById('warningBadge'),
+      questionTag: document.getElementById('questionTag'),
+      contextBox: document.getElementById('contextBox'),
+      questionStem: document.getElementById('questionStem'),
+      optionsBox: document.getElementById('optionsBox'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      finishBtn: document.getElementById('finishBtn'),
+      securityLog: document.getElementById('securityLog'),
+      correctMetric: document.getElementById('correctMetric'),
+      wrongMetric: document.getElementById('wrongMetric'),
+      percentMetric: document.getElementById('percentMetric'),
+      gradeMetric: document.getElementById('gradeMetric'),
+      finalMessage: document.getElementById('finalMessage'),
+      finalWarnings: document.getElementById('finalWarnings'),
+      restartBtn: document.getElementById('restartBtn'),
+      heroCanvas: document.getElementById('heroCanvas'),
+      scoreCanvas: document.getElementById('scoreCanvas')
+    };
+
+    function shuffle(array){
+      const arr = [...array];
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function pickQuestions(){
+      const shuffled = shuffle(questionBank).slice(0, CONFIG.QUESTIONS_PER_ATTEMPT);
+      return shuffled.map(q => {
+        const optionObjects = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+        const shuffledOptions = shuffle(optionObjects);
+        return {
+          ...q,
+          options: shuffledOptions.map(o => o.text),
+          answer: shuffledOptions.findIndex(o => o.isCorrect)
+        };
+      });
+    }
+
+    function showScreen(screenEl){
+      [els.startScreen, els.examScreen, els.resultScreen].forEach(s => s.classList.remove('active'));
+      screenEl.classList.add('active');
+    }
+
+    function saveState(){
+      const payload = {
+        selectedQuestions: state.selectedQuestions,
+        answers: state.answers,
+        currentIndex: state.currentIndex,
+        warnings: state.warnings,
+        securityEvents: state.securityEvents,
+        timer: state.timer,
+        started: state.started,
+        submitted: state.submitted
+      };
+      localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function clearSavedState(){
+      localStorage.removeItem(CONFIG.STORAGE_KEY);
+    }
+
+    function loadState(){
+      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+      if(!raw) return false;
+      try{
+        const data = JSON.parse(raw);
+        if(!data.started || data.submitted) return false;
+        Object.assign(state, data);
+        return Array.isArray(state.selectedQuestions) && state.selectedQuestions.length === CONFIG.QUESTIONS_PER_ATTEMPT;
+      }catch{
+        return false;
+      }
+    }
+
+    function formatTime(seconds){
+      const m = String(Math.floor(seconds / 60)).padStart(2,'0');
+      const s = String(seconds % 60).padStart(2,'0');
+      return `${m}:${s}`;
+    }
+
+    function updateStatus(){
+      els.questionCount.textContent = `Pregunta ${state.currentIndex + 1}/${CONFIG.QUESTIONS_PER_ATTEMPT}`;
+      els.timerBadge.textContent = formatTime(state.timer);
+      els.warningBadge.textContent = `Alertas: ${state.warnings}/${CONFIG.MAX_WARNINGS}`;
+      const pct = ((state.currentIndex) / CONFIG.QUESTIONS_PER_ATTEMPT) * 100;
+      els.progressBar.style.width = `${pct}%`;
+      const answered = state.answers.filter(a => a !== null && a !== undefined).length;
+      els.progressBar.style.width = `${(answered / CONFIG.QUESTIONS_PER_ATTEMPT) * 100}%`;
+      renderSecurityLog();
+    }
+
+    function renderQuestion(){
+      const q = state.selectedQuestions[state.currentIndex];
+      els.questionTag.textContent = q.type;
+      els.questionStem.textContent = q.stem;
+      if(q.context){
+        els.contextBox.textContent = q.context;
+        els.contextBox.classList.remove('hidden');
+      }else{
+        els.contextBox.classList.add('hidden');
+        els.contextBox.textContent = '';
+      }
+      els.optionsBox.innerHTML = '';
+      const letters = ['A','B','C','D'];
+      q.options.forEach((optionText, idx) => {
+        const option = document.createElement('div');
+        option.className = 'option';
+        if(state.answers[state.currentIndex] === idx) option.classList.add('selected');
+        option.innerHTML = `
+          <div class="option-letter">${letters[idx]}</div>
+          <div class="option-text">${optionText}</div>
+        `;
+        option.addEventListener('click', () => {
+          state.answers[state.currentIndex] = idx;
+          saveState();
+          renderQuestion();
+          updateStatus();
+        });
+        els.optionsBox.appendChild(option);
+      });
+      els.prevBtn.disabled = state.currentIndex === 0;
+      els.nextBtn.textContent = state.currentIndex === CONFIG.QUESTIONS_PER_ATTEMPT - 1 ? 'Revisar antes de entregar' : 'Siguiente';
+      updateStatus();
+    }
+
+    function requestFullscreen(){
+      const el = document.documentElement;
+      if(el.requestFullscreen){
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function startExam(resume = false){
+      if(!resume){
+        state.selectedQuestions = pickQuestions();
+        state.answers = new Array(CONFIG.QUESTIONS_PER_ATTEMPT).fill(null);
+        state.currentIndex = 0;
+        state.warnings = 0;
+        state.securityEvents = [];
+        state.timer = CONFIG.EXAM_MINUTES * 60;
+        state.submitted = false;
+      }
+      state.started = true;
+      showScreen(els.examScreen);
+      requestFullscreen();
+      renderQuestion();
+      startTimer();
+      saveState();
+    }
+
+    function startTimer(){
+      if(state.interval) clearInterval(state.interval);
+      state.interval = setInterval(() => {
+        state.timer--;
+        if(state.timer <= 0){
+          state.timer = 0;
+          updateStatus();
+          submitExam(true);
+          return;
+        }
+        updateStatus();
+        saveState();
+      }, 1000);
+    }
+
+    function addWarning(reason){
+      if(!state.started || state.submitted) return;
+      state.warnings++;
+      state.securityEvents.push(`${new Date().toLocaleTimeString()}: ${reason}`);
+      updateStatus();
+      saveState();
+      if(state.warnings >= CONFIG.MAX_WARNINGS){
+        submitExam(true, 'La prueba fue entregada automáticamente por múltiples alertas de seguridad.');
+      }
+    }
+
+    function renderSecurityLog(){
+      if(state.securityEvents.length === 0){
+        els.securityLog.classList.add('hidden');
+        return;
+      }
+      els.securityLog.classList.remove('hidden');
+      const lastThree = state.securityEvents.slice(-3).map(e => `<li>${e}</li>`).join('');
+      els.securityLog.innerHTML = `<strong>Registro reciente de seguridad:</strong><ul class="tight">${lastThree}</ul>`;
+    }
+
+    function calculateResults(){
+      let correct = 0;
+      state.selectedQuestions.forEach((q, idx) => {
+        if(state.answers[idx] === q.answer) correct++;
+      });
+      const wrong = CONFIG.QUESTIONS_PER_ATTEMPT - correct;
+      const percent = Math.round((correct / CONFIG.QUESTIONS_PER_ATTEMPT) * 100);
+      const grade = (1 + (correct / CONFIG.QUESTIONS_PER_ATTEMPT) * 4).toFixed(1);
+      return { correct, wrong, percent, grade };
+    }
+
+    function submitExam(auto = false, forcedMessage = ''){
+      if(state.submitted) return;
+      state.submitted = true;
+      state.started = false;
+      if(state.interval) clearInterval(state.interval);
+      saveState();
+      const { correct, wrong, percent, grade } = calculateResults();
+      showScreen(els.resultScreen);
+      els.correctMetric.textContent = correct;
+      els.wrongMetric.textContent = wrong;
+      els.percentMetric.textContent = `${percent}%`;
+      els.gradeMetric.textContent = grade;
+
+      let performance = '';
+      if(percent >= 90) performance = 'Excelente dominio del third conditional.';
+      else if(percent >= 75) performance = 'Buen manejo de la estructura y del uso contextual.';
+      else if(percent >= 60) performance = 'Manejo aceptable, pero todavía hay errores de forma o significado.';
+      else performance = 'Necesita reforzar estructura, participios y análisis del contexto.';
+
+      const unanswered = state.answers.filter(a => a === null).length;
+      const autoLine = auto ? '<br><strong>Atención:</strong> la prueba se cerró automáticamente.' : '';
+      els.finalMessage.innerHTML = `${forcedMessage || performance}${autoLine}<br>Respondidas sin contestar: <strong>${unanswered}</strong>. Alertas registradas: <strong>${state.warnings}</strong>.`;
+
+      if(state.securityEvents.length){
+        els.finalWarnings.classList.remove('hidden');
+        els.finalWarnings.innerHTML = `<strong>Eventos de seguridad detectados:</strong><ul class="tight">${state.securityEvents.map(e => `<li>${e}</li>`).join('')}</ul>`;
+      }else{
+        els.finalWarnings.classList.add('hidden');
+      }
+
+      drawScoreCanvas(percent, grade);
+      clearSavedState();
+    }
+
+    function confirmFinish(){
+      const unanswered = state.answers.filter(a => a === null).length;
+      const msg = unanswered > 0
+        ? `Todavía hay ${unanswered} preguntas sin responder. ¿Deseas entregar de todos modos?`
+        : '¿Deseas entregar la evaluación ahora?';
+      if(confirm(msg)) submitExam(false);
+    }
+
+    els.startBtn.addEventListener('click', () => startExam(false));
+    els.demoBtn.addEventListener('click', () => {
+      alert('Instrucciones rápidas:\n\n1. Lee el contexto.\n2. Elige la opción con mejor forma y significado.\n3. Recuerda: If + had + participle / would have + participle.\n4. Solo se responden 30 preguntas del banco.\n5. No uses copiar, pegar ni cambies de pestaña.');
+    });
+    els.prevBtn.addEventListener('click', () => {
+      if(state.currentIndex > 0){
+        state.currentIndex--;
+        renderQuestion();
+        saveState();
+      }
+    });
+    els.nextBtn.addEventListener('click', () => {
+      if(state.currentIndex < CONFIG.QUESTIONS_PER_ATTEMPT - 1){
+        state.currentIndex++;
+        renderQuestion();
+        saveState();
+      } else {
+        confirmFinish();
+      }
+    });
+    els.finishBtn.addEventListener('click', confirmFinish);
+    els.restartBtn.addEventListener('click', () => {
+      clearSavedState();
+      location.reload();
+    });
+
+    document.addEventListener('contextmenu', e => { e.preventDefault(); addWarning('Intento de clic derecho bloqueado.'); });
+    ['copy','cut','paste','selectstart','dragstart'].forEach(evt => {
+      document.addEventListener(evt, e => {
+        e.preventDefault();
+        addWarning(`Intento de ${evt} bloqueado.`);
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      const blocked =
+        e.key === 'F12' ||
+        (e.ctrlKey && ['c','v','x','u','s','p','a'].includes(k)) ||
+        (e.metaKey && ['c','v','x','u','s','p','a'].includes(k)) ||
+        (e.ctrlKey && e.shiftKey && ['i','j','c'].includes(k));
+      if(blocked){
+        e.preventDefault();
+        addWarning(`Atajo bloqueado: ${e.key}`);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden) addWarning('Cambio de pestaña o minimización detectada.');
+    });
+
+    window.addEventListener('blur', () => addWarning('Salida de la ventana detectada.'));
+    document.addEventListener('fullscreenchange', () => {
+      if(state.started && !document.fullscreenElement){
+        addWarning('Salida de pantalla completa detectada.');
+      }
+    });
+
+    window.addEventListener('beforeunload', e => {
+      if(state.started && !state.submitted){
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    function resizeCanvas(canvas){
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      return ctx;
+    }
+
+    function drawHeroCanvas(){
+      const canvas = els.heroCanvas;
+      const ctx = resizeCanvas(canvas);
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0,0,w,h);
+
+      const grad = ctx.createLinearGradient(0,0,w,h);
+      grad.addColorStop(0, '#b8d78d');
+      grad.addColorStop(.55, '#cce6c9');
+      grad.addColorStop(1, '#efe7b7');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,w,h);
+
+      ctx.globalAlpha = .16;
+      for(let i=0;i<6;i++){
+        ctx.beginPath();
+        ctx.fillStyle = i % 2 === 0 ? '#2aa573' : '#f3a32b';
+        ctx.moveTo((i*140)-40, h);
+        ctx.quadraticCurveTo((i*140)+40, h-90, (i*140)+120, h);
+        ctx.lineTo((i*140)+120, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = '#1f7a45';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14,14,w-28,h-28);
+
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = 'rgba(0,0,0,.1)';
+      ctx.lineWidth = 2;
+      ctx.font = '900 42px Segoe UI';
+      ctx.strokeText('THIRD CONDITIONAL', 36, 62);
+      ctx.fillText('THIRD CONDITIONAL', 36, 62);
+
+      ctx.fillStyle = '#15522e';
+      ctx.font = '700 22px Segoe UI';
+      ctx.fillText('Imaginary past situations and possible consequences', 36, 98);
+      ctx.font = '700 20px Segoe UI';
+      ctx.fillText('If + had + past participle  →  would have + past participle', 36, 132);
+
+      const t = Date.now() / 700;
+      const x = w - 165 + Math.sin(t) * 7;
+      const y = 88 + Math.cos(t) * 5;
+      ctx.fillStyle = '#f7b339';
+      ctx.strokeStyle = '#1a3050';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(x, y, 92, 52, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff6d8';
+      ctx.beginPath();
+      ctx.roundRect(x+30, y-14, 30, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1a3050';
+      ctx.fillRect(x+42, y+18, 8, 18);
+      ctx.fillRect(x+34, y+16, 24, 4);
+    }
+
+    function drawScoreCanvas(percent, grade){
+      const canvas = els.scoreCanvas;
+      const ctx = resizeCanvas(canvas);
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      const cx = w/2;
+      const cy = h/2;
+      const r = Math.min(w,h)/2 - 28;
+
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(0,0,w,h);
+
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = '#e5ecda';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.stroke();
+
+      const angle = (percent / 100) * Math.PI * 2;
+      const grad = ctx.createLinearGradient(0,0,w,h);
+      grad.addColorStop(0,'#f3a32b');
+      grad.addColorStop(1,'#1f7a45');
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + angle);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1f7a45';
+      ctx.textAlign = 'center';
+      ctx.font = '900 50px Segoe UI';
+      ctx.fillText(`${percent}%`, cx, cy - 6);
+      ctx.font = '700 24px Segoe UI';
+      ctx.fillStyle = '#3c4b3f';
+      ctx.fillText(`Nota: ${grade}`, cx, cy + 34);
+    }
+
+    function animateHero(){
+      drawHeroCanvas();
+      requestAnimationFrame(animateHero);
+    }
+
+    window.addEventListener('resize', () => {
+      drawHeroCanvas();
+      if(els.resultScreen.classList.contains('active')){
+        const { percent, grade } = calculateResults();
+        drawScoreCanvas(percent, grade);
+      }
+    });
+
+    animateHero();
+
+    // Restore in-progress exam if available
+    if(loadState()){
+      if(confirm('Se encontró un intento en curso. ¿Deseas retomarlo?')){
+        startExam(true);
+      } else {
+        clearSavedState();
+      }
+    }
+  </script>
+</body>
+</html>
